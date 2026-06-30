@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarea · El Acento — Escolaris</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --navy:#244b5a; --orange:#db6015; --yellow:#f7be00; --brick:#993921;
+    --ok:#2e7d32; --okbg:#e8f5e9; --bad:#b3261e; --badbg:#fdecea;
+    --ink:#1f2d34; --muted:#5b6b73; --line:#dfe6ea; --paper:#ffffff; --bg:#eef2f4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif; line-height:1.5; padding:18px 12px 60px}
+  .wrap{max-width:880px; margin:0 auto}
+  .header{background:var(--navy); border-radius:18px 18px 0 0; color:#fff; padding:22px 26px; position:relative; overflow:hidden}
+  .header::after{content:""; position:absolute; right:-40px; bottom:-50px; width:200px; height:120px; background:var(--orange); border-radius:50%; opacity:.95}
+  .brand{font-weight:800; letter-spacing:2px; font-size:14px; opacity:.92}
+  .brand b{color:var(--orange)}
+  .htitle{font-size:26px; font-weight:800; margin:6px 0 2px; position:relative; z-index:2}
+  .htitle span{color:var(--yellow)}
+  .hsub{font-size:14px; opacity:.9; position:relative; z-index:2}
+  .valor{position:absolute; top:20px; right:22px; z-index:3; background:var(--yellow); color:var(--navy); font-weight:800; padding:7px 14px; border-radius:999px; font-size:14px; box-shadow:0 2px 6px rgba(0,0,0,.18)}
+  .sheet{background:var(--paper); border-radius:0 0 18px 18px; box-shadow:0 8px 26px rgba(36,75,90,.12); padding:24px}
+  .field label{display:block; font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:4px}
+  .field input{width:100%; padding:11px 12px; border:1.5px solid var(--line); border-radius:10px; font-size:15px; background:#fbfdfe}
+  .field input:focus{outline:none; border-color:var(--orange)}
+  .ex{border:1.5px solid var(--line); border-radius:14px; margin-top:22px; overflow:hidden}
+  .ex-head{display:flex; align-items:center; gap:12px; background:#f4f8fa; padding:14px 18px; border-bottom:1.5px solid var(--line)}
+  .ex-num{flex:none; width:34px; height:34px; border-radius:9px; background:var(--navy); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:16px}
+  .ex-title{font-weight:800; color:var(--navy); font-size:16px}
+  .ex-pts{margin-left:auto; font-size:12px; font-weight:700; color:var(--orange)}
+  .ex-body{padding:16px 18px}
+  .instr{font-size:14.5px; color:var(--ink); margin:0 0 12px}
+  /* ---- Tabla Ej.1 ---- */
+  .tablewrap{overflow-x:auto}
+  .grid1{width:100%; border-collapse:collapse; margin-top:2px; font-size:15px; min-width:520px}
+  .grid1 th{background:var(--navy); color:#fff; padding:9px 12px; text-align:left; font-size:13px; letter-spacing:.3px}
+  .grid1 td{border:1.5px solid var(--line); padding:9px 12px}
+  .grid1 td.wname{font-weight:700; background:#fbfdfe; font-size:16px}
+  .grid1 td.wsel{background:#fff; text-align:center}
+  .grid1 select{width:150px; padding:8px 10px; border:1.5px solid var(--line); border-radius:8px; font-size:14.5px; background:#fff}
+  .grid1 select:focus{outline:none; border-color:var(--navy)}
+  .grid1 td.res{font-size:13px; font-weight:700; min-width:150px}
+  .grid1 tr.ok td{background:var(--okbg)}
+  .grid1 tr.bad td{background:var(--badbg)}
+  .res.ok{color:var(--ok)} .res.bad{color:var(--bad)}
+  /* ---- Tarjetas Ej.2 ---- */
+  .cards{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:4px}
+  @media(max-width:600px){.cards{grid-template-columns:1fr}}
+  .wordcard{border:1.5px solid var(--line); border-radius:12px; padding:12px; background:#fbfdfe}
+  .wordcard.ok{border-color:var(--ok); background:var(--okbg)}
+  .wordcard.bad{border-color:var(--bad); background:var(--badbg)}
+  .wlabel{font-size:13px; color:var(--muted); font-weight:700; margin-bottom:6px}
+  .sylrow{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px}
+  .syl{border:1.5px solid var(--line); background:#fff; padding:8px 14px; border-radius:9px; cursor:pointer; font-size:17px; font-weight:700; color:var(--ink); transition:.12s}
+  .syl:hover{border-color:var(--orange)}
+  .syl.sel{border:2.5px solid var(--orange); background:#fff3e6; box-shadow:0 0 0 3px rgba(219,96,21,.12)}
+  .syl.scorrect{border:2.5px solid var(--ok); background:#e8f5e9}
+  .syl.swrong{border:2.5px solid var(--bad); background:#fdecea}
+  .wordcard select{width:100%; padding:8px 10px; border:1.5px solid var(--line); border-radius:8px; font-size:14.5px; background:#fff}
+  .wordcard select:focus{outline:none; border-color:var(--navy)}
+  .cardfb{font-size:12.5px; font-weight:700; margin-top:8px; min-height:16px}
+  .cardfb.ok{color:var(--ok)} .cardfb.bad{color:var(--bad)}
+  .hintbox{background:#eef6f9; border-left:4px solid var(--navy); padding:8px 12px; border-radius:6px; font-size:13.5px; margin-bottom:12px}
+  .hintbox b{color:var(--orange)}
+  /* ---- Acciones / resultado ---- */
+  .actions{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:26px}
+  .btn{border:none; border-radius:11px; padding:14px 24px; font-size:15.5px; font-weight:800; cursor:pointer; transition:.15s; box-shadow:0 3px 10px rgba(0,0,0,.12)}
+  .btn-grade{background:var(--orange); color:#fff}.btn-grade:hover{background:#c4540f}
+  .btn-png{background:var(--navy); color:#fff; display:none}.btn-png:hover{background:#1a3a47}
+  .btn-reset{background:#fff; color:var(--muted); border:1.5px solid var(--line)}
+  .fb{font-size:12.5px; font-weight:700; margin-top:8px}
+  .fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+  .result{display:none; margin-top:24px; border-radius:16px; overflow:hidden; border:2px solid var(--navy)}
+  .result-top{background:var(--navy); color:#fff; padding:18px 22px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px}
+  .score-big{font-size:34px; font-weight:800; line-height:1}
+  .score-big small{font-size:16px; opacity:.8}
+  .score-pct{font-size:14px; opacity:.9}
+  .result-body{background:#fff; padding:16px 22px}
+  .brk{display:grid; grid-template-columns:repeat(2,1fr); gap:10px}
+  @media(max-width:560px){.brk{grid-template-columns:1fr}}
+  .brk-card{background:#f4f8fa; border-radius:10px; padding:10px; text-align:center}
+  .brk-card .n{font-weight:800; color:var(--navy); font-size:15px}
+  .brk-card .s{font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.3px}
+  .brk-card .v{font-weight:800; color:var(--orange); font-size:18px; margin-top:3px}
+  .logro{margin-top:12px; font-weight:700; text-align:center; padding:8px; border-radius:8px}
+  .signature{margin-top:26px; text-align:right; color:var(--muted); font-size:13px; border-top:1px dashed var(--line); padding-top:10px}
+  .signature b{color:var(--navy)}
+  .note{font-size:12px; color:var(--muted); text-align:center; margin-top:8px}
+  /* ---- Reporte PNG ---- */
+  #report{position:fixed; left:-9999px; top:0; width:720px; background:#fff; font-family:'Segoe UI',Arial,sans-serif}
+  #report .r-head{background:var(--navy); color:#fff; padding:22px 28px; position:relative; overflow:hidden}
+  #report .r-head::after{content:""; position:absolute; right:-30px; bottom:-40px; width:160px; height:100px; background:var(--orange); border-radius:50%}
+  #report .r-brand{font-weight:800; letter-spacing:2px; font-size:13px}
+  #report .r-brand b{color:var(--orange)}
+  #report .r-title{font-size:22px; font-weight:800; margin-top:6px; position:relative; z-index:2}
+  #report .r-title span{color:var(--yellow)}
+  #report .r-info{padding:20px 28px 6px; display:flex; justify-content:space-between; font-size:14px}
+  #report .r-info b{color:var(--navy)}
+  #report .r-score{margin:8px 28px 0; background:#f4f8fa; border-radius:14px; padding:18px; text-align:center}
+  #report .r-score .big{font-size:46px; font-weight:800; color:var(--navy)}
+  #report .r-score .big small{font-size:22px; color:var(--muted)}
+  #report .r-score .pct{font-size:15px; color:var(--orange); font-weight:700}
+  #report table{width:calc(100% - 56px); margin:18px 28px; border-collapse:collapse; font-size:13.5px}
+  #report th{background:var(--navy); color:#fff; padding:9px 12px; text-align:left}
+  #report td{padding:9px 12px; border-bottom:1px solid var(--line)}
+  #report td:last-child,#report th:last-child{text-align:center; font-weight:700}
+  #report .r-logro{margin:0 28px 18px; padding:12px; border-radius:10px; text-align:center; font-weight:700}
+  #report .r-sign{margin:6px 28px 26px; text-align:right; font-size:13px; color:var(--muted); border-top:1px dashed var(--line); padding-top:10px}
+  #report .r-sign b{color:var(--navy)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="valor">Valor: 4 puntos</div>
+    <div class="brand">ESCOL<b>A</b>RIS</div>
+    <div class="htitle">TAREA <span>·</span> EL ACENTO</div>
+    <div class="hsub">Comunicación y Lenguaje · Agudas y graves · Acento ortográfico y prosódico</div>
+  </div>
+
+  <div class="sheet">
+    <div class="field" style="margin-bottom:8px">
+      <label for="nombre">Nombre del estudiante</label>
+      <input id="nombre" type="text" placeholder="Escribe tu nombre completo">
+    </div>
+
+    <!-- EJERCICIO 1 -->
+    <div class="ex">
+      <div class="ex-head">
+        <div class="ex-num">1</div>
+        <div class="ex-title">Agudas o graves, ¿lleva tilde?</div>
+        <div class="ex-pts">2 puntos</div>
+      </div>
+      <div class="ex-body">
+        <p class="instr">Para cada palabra, indica si es <b>aguda</b> o <b>grave</b> y si <b>lleva tilde</b> o no.</p>
+        <div class="hintbox"><b>Pista:</b> aguda = fuerza de voz en la <b>última</b> sílaba; grave = en la <b>penúltima</b>. Agudas llevan tilde si terminan en <b>n</b>, <b>s</b> o vocal; graves llevan tilde si terminan en <b>cualquier otra</b> consonante.</div>
+        <div class="tablewrap">
+          <table class="grid1">
+            <thead><tr><th>Palabra</th><th>Clasificación</th><th>¿Lleva tilde?</th><th>Resultado</th></tr></thead>
+            <tbody id="ex1"></tbody>
+          </table>
+        </div>
+        <div class="fb" id="fb1"></div>
+      </div>
+    </div>
+
+    <!-- EJERCICIO 2 -->
+    <div class="ex">
+      <div class="ex-head">
+        <div class="ex-num">2</div>
+        <div class="ex-title">Acento ortográfico o prosódico</div>
+        <div class="ex-pts">2 puntos</div>
+      </div>
+      <div class="ex-body">
+        <p class="instr">Haz clic en la <b>sílaba tónica</b> (la que suena más fuerte) y elige el tipo de acento de cada palabra.</p>
+        <div class="hintbox"><b>Acento ortográfico</b> = lleva tilde escrita (ej. árbol). &nbsp;<b>Acento prosódico</b> = suena fuerte pero <b>no</b> lleva tilde (ej. casa).</div>
+        <div class="cards" id="ex2"></div>
+        <div class="fb" id="fb2"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-grade" onclick="calificar()">✓ Calificar mi tarea</button>
+      <button class="btn btn-png" id="btnPng" onclick="descargarPNG()">⬇ Descargar reporte PNG</button>
+      <button class="btn btn-reset" onclick="reiniciar()">↺ Limpiar</button>
+    </div>
+
+    <div class="result" id="result">
+      <div class="result-top">
+        <div>
+          <div class="score-big" id="scoreBig">0.00 <small>/ 4 pts</small></div>
+          <div class="score-pct" id="scorePct">0% de aciertos</div>
+        </div>
+        <div style="text-align:right; font-size:13px; opacity:.92">Revisa lo marcado en rojo,<br>corrige y vuelve a calificar.</div>
+      </div>
+      <div class="result-body">
+        <div class="brk" id="brk"></div>
+        <div class="logro" id="logro"></div>
+      </div>
+    </div>
+
+    <div class="note">Captura la pantalla del punteo o usa el botón <b>“Descargar reporte PNG”</b> para guardar tu reporte.</div>
+    <div class="signature">Coordinación Académica · <b>Susy Ramírez</b> — Colegio Escolaris</div>
+  </div>
+</div>
+
+<!-- Reporte PNG -->
+<div id="report">
+  <div class="r-head">
+    <div class="r-brand">ESCOL<b>A</b>RIS</div>
+    <div class="r-title">REPORTE DE TAREA <span>·</span> EL ACENTO</div>
+  </div>
+  <div class="r-info">
+    <div><b>Estudiante:</b> <span id="rNombre">—</span></div>
+    <div><b>Fecha:</b> <span id="rFecha">—</span></div>
+  </div>
+  <div class="r-score">
+    <div class="big" id="rScore">0.00<small> / 4 pts</small></div>
+    <div class="pct" id="rPct">0% de aciertos</div>
+  </div>
+  <table>
+    <thead><tr><th>Ejercicio</th><th>Aciertos</th><th>Puntos</th></tr></thead>
+    <tbody id="rTable"></tbody>
+  </table>
+  <div class="r-logro" id="rLogro"></div>
+  <div class="r-sign">Coordinación Académica · <b>Susy Ramírez</b> — Colegio Escolaris</div>
+</div>
+
+<script>
+/* ===================== DATOS / CLAVES ===================== */
+// Ej.1 — clase (aguda/grave) y si lleva tilde
+const S1 = [
+  {w:'lapiz',     tilde:'lápiz',     clase:'grave', conTilde:true},
+  {w:'cama',      tilde:'cama',      clase:'grave', conTilde:false},
+  {w:'licuadora', tilde:'licuadora', clase:'grave', conTilde:false},
+  {w:'cafe',      tilde:'café',      clase:'aguda', conTilde:true},
+  {w:'pension',   tilde:'pensión',   clase:'aguda', conTilde:true},
+  {w:'compas',    tilde:'compás',    clase:'aguda', conTilde:true},
+  {w:'caliz',     tilde:'cáliz',     clase:'grave', conTilde:true},
+  {w:'leon',      tilde:'león',      clase:'aguda', conTilde:true},
+  {w:'futbol',    tilde:'fútbol',    clase:'grave', conTilde:true},
+  {w:'cesped',    tilde:'césped',    clase:'grave', conTilde:true}
+];
+
+// Ej.2 — sílabas (sin tilde), índice de la tónica y tipo de acento
+const S2 = [
+  {w:'arbol',    syl:['ar','bol'],          tonic:0, tipo:'ortografico', tilde:'árbol'},
+  {w:'musica',   syl:['mu','si','ca'],      tonic:0, tipo:'ortografico', tilde:'música'},
+  {w:'corazon',  syl:['co','ra','zon'],     tonic:2, tipo:'ortografico', tilde:'corazón'},
+  {w:'azucar',   syl:['a','zu','car'],      tonic:1, tipo:'ortografico', tilde:'azúcar'},
+  {w:'telefono', syl:['te','le','fo','no'], tonic:1, tipo:'ortografico', tilde:'teléfono'},
+  {w:'casa',     syl:['ca','sa'],           tonic:0, tipo:'prosodico',   tilde:'casa'},
+  {w:'reloj',    syl:['re','loj'],          tonic:1, tipo:'prosodico',   tilde:'reloj'},
+  {w:'pared',    syl:['pa','red'],          tonic:1, tipo:'prosodico',   tilde:'pared'},
+  {w:'ventana',  syl:['ven','ta','na'],     tonic:1, tipo:'prosodico',   tilde:'ventana'},
+  {w:'cantar',   syl:['can','tar'],         tonic:1, tipo:'prosodico',   tilde:'cantar'}
+];
+
+const sel2 = {}; // sílaba elegida por palabra del Ej.2
+
+/* ===================== RENDER ===================== */
+function render(){
+  // Ej.1
+  const e1 = document.getElementById('ex1');
+  S1.forEach((it,i)=>{
+    const tr = document.createElement('tr'); tr.id='r1_'+i;
+    tr.innerHTML = `<td class="wname">${it.w}</td>
+      <td class="wsel"><select id="a1_${i}">
+        <option value="">— elige —</option>
+        <option value="aguda">Aguda</option>
+        <option value="grave">Grave</option>
+      </select></td>
+      <td class="wsel"><select id="b1_${i}">
+        <option value="">— elige —</option>
+        <option value="con">Con tilde</option>
+        <option value="sin">Sin tilde</option>
+      </select></td>
+      <td class="res" id="res1_${i}"></td>`;
+    e1.appendChild(tr);
+  });
+  // Ej.2
+  const e2 = document.getElementById('ex2');
+  S2.forEach((it,i)=>{
+    const card = document.createElement('div'); card.className='wordcard'; card.id='c2_'+i;
+    const syls = it.syl.map((s,j)=>`<span class="syl" id="syl_${i}_${j}" onclick="pickSyl(${i},${j})">${s}</span>`).join('');
+    card.innerHTML = `<div class="wlabel">Palabra ${i+1}</div>
+      <div class="sylrow">${syls}</div>
+      <select id="t2_${i}">
+        <option value="">— tipo de acento —</option>
+        <option value="ortografico">Acento ortográfico (con tilde)</option>
+        <option value="prosodico">Acento prosódico (sin tilde)</option>
+      </select>
+      <div class="cardfb" id="fb2_${i}"></div>`;
+    e2.appendChild(card);
+  });
+}
+
+function pickSyl(i,j){
+  sel2[i]=j;
+  S2[i].syl.forEach((s,k)=>{
+    document.getElementById('syl_'+i+'_'+k).classList.toggle('sel', k===j);
+  });
+}
+
+/* ===================== CALIFICACIÓN ===================== */
+function calificar(){
+  // ---- Ej.1 (2 pts, 20 sub-respuestas) ----
+  let c1=0;
+  S1.forEach((it,i)=>{
+    const a = document.getElementById('a1_'+i).value;
+    const b = document.getElementById('b1_'+i).value;
+    const okA = a===it.clase;
+    const okB = b===(it.conTilde?'con':'sin');
+    if(okA) c1++; if(okB) c1++;
+    const tr = document.getElementById('r1_'+i);
+    const res = document.getElementById('res1_'+i);
+    tr.classList.remove('ok','bad');
+    if(okA && okB){
+      tr.classList.add('ok');
+      res.className='res ok'; res.textContent='✓ '+it.tilde;
+    } else if(a||b){
+      tr.classList.add('bad');
+      res.className='res bad';
+      res.textContent='✗ '+it.tilde+' · '+it.clase+' · '+(it.conTilde?'con tilde':'sin tilde');
+    } else {
+      res.className='res bad';
+      res.textContent='Respuesta: '+it.tilde+' · '+it.clase+' · '+(it.conTilde?'con tilde':'sin tilde');
+    }
+  });
+  const fb1 = document.getElementById('fb1');
+  fb1.className='fb '+(c1===20?'ok':'bad');
+  fb1.textContent = `${c1} de 20 respuestas correctas`+(c1<20?' · Revisa lo marcado en rojo.':' · ¡Excelente!');
+
+  // ---- Ej.2 (2 pts, 20 sub-respuestas) ----
+  let c2=0;
+  S2.forEach((it,i)=>{
+    const okS = sel2[i]===it.tonic;
+    const t = document.getElementById('t2_'+i).value;
+    const okT = t===it.tipo;
+    if(okS) c2++; if(okT) c2++;
+    // colorear sílabas
+    it.syl.forEach((s,j)=>{
+      const el = document.getElementById('syl_'+i+'_'+j);
+      el.classList.remove('scorrect','swrong');
+      if(j===it.tonic) el.classList.add('scorrect');
+      else if(sel2[i]===j) el.classList.add('swrong');
+    });
+    const card = document.getElementById('c2_'+i);
+    const fb = document.getElementById('fb2_'+i);
+    card.classList.remove('ok','bad');
+    if(okS && okT){
+      card.classList.add('ok'); fb.className='cardfb ok';
+      fb.textContent='✓ '+it.tilde;
+    } else {
+      card.classList.add('bad'); fb.className='cardfb bad';
+      const tipoTxt = it.tipo==='ortografico'?'ortográfico':'prosódico';
+      fb.textContent='✗ '+it.tilde+' · tónica: '+it.syl[it.tonic]+' · '+tipoTxt;
+    }
+  });
+  const fb2 = document.getElementById('fb2');
+  fb2.className='fb '+(c2===20?'ok':'bad');
+  fb2.textContent = `${c2} de 20 respuestas correctas`+(c2<20?' · Revisa lo marcado en rojo.':' · ¡Excelente!');
+
+  // ---- Puntaje: Ej1=2, Ej2=2 ----
+  const p1=(c1/20)*2, p2=(c2/20)*2;
+  const total=+(p1+p2).toFixed(2);
+  const totalCorr=c1+c2, totalItems=40;
+  const pct=Math.round(totalCorr/totalItems*100);
+
+  document.getElementById('scoreBig').innerHTML = `${total.toFixed(2)} <small>/ 4 pts</small>`;
+  document.getElementById('scorePct').textContent = `${pct}% de aciertos (${totalCorr}/${totalItems})`;
+
+  const brk=[
+    {n:'Ej. 1 · Aguda/Grave + tilde',c:c1,t:20,p:p1},
+    {n:'Ej. 2 · Ortográfico/Prosódico',c:c2,t:20,p:p2}
+  ];
+  document.getElementById('brk').innerHTML = brk.map(b=>
+    `<div class="brk-card"><div class="s">${b.n}</div><div class="n">${b.c}/${b.t}</div><div class="v">${b.p.toFixed(2)} pt</div></div>`
+  ).join('');
+
+  const logro=document.getElementById('logro');
+  let msg,col,bg;
+  if(total>=3.6){msg='¡Excelente trabajo! Dominas el acento.'; col='#1b5e20'; bg='#e8f5e9';}
+  else if(total>=2.6){msg='¡Buen trabajo! Repasa los puntos en rojo.'; col='#8a5a00'; bg='#fff7e6';}
+  else if(total>=1.6){msg='Vas por buen camino. Corrige y vuelve a intentar.'; col='#9c4221'; bg='#fbe9e0';}
+  else {msg='Repasa el tema y corrige lo marcado en rojo.'; col='#b3261e'; bg='#fdecea';}
+  logro.textContent=msg; logro.style.color=col; logro.style.background=bg;
+
+  document.getElementById('result').style.display='block';
+  document.getElementById('btnPng').style.display='inline-block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'center'});
+
+  window._rep={total,pct,totalCorr,totalItems,brk,msg,col,bg};
+}
+
+/* ===================== REPORTE PNG ===================== */
+function descargarPNG(){
+  const nombre=document.getElementById('nombre').value.trim();
+  if(!nombre){ alert('Escribe tu nombre antes de descargar el reporte.'); document.getElementById('nombre').focus(); return; }
+  if(!window._rep){ alert('Primero califica la tarea.'); return; }
+  const r=window._rep;
+  const fecha=new Date().toLocaleDateString('es-GT',{day:'2-digit',month:'long',year:'numeric'});
+  document.getElementById('rNombre').textContent=nombre;
+  document.getElementById('rFecha').textContent=fecha;
+  document.getElementById('rScore').innerHTML=`${r.total.toFixed(2)}<small> / 4 pts</small>`;
+  document.getElementById('rPct').textContent=`${r.pct}% de aciertos (${r.totalCorr}/${r.totalItems})`;
+  document.getElementById('rTable').innerHTML=r.brk.map(b=>
+    `<tr><td>${b.n}</td><td>${b.c} de ${b.t}</td><td>${b.p.toFixed(2)}</td></tr>`
+  ).join('');
+  const rl=document.getElementById('rLogro');
+  rl.textContent=r.msg; rl.style.color=r.col; rl.style.background=r.bg;
+  html2canvas(document.getElementById('report'),{scale:2,backgroundColor:'#ffffff'}).then(canvas=>{
+    const link=document.createElement('a');
+    link.download=`Reporte_El_Acento_${nombre.replace(/\s+/g,'_')}.png`;
+    link.href=canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+
+function reiniciar(){ if(confirm('¿Limpiar todas las respuestas?')) location.reload(); }
+
+render();
+</script>
+</body>
+</html>
